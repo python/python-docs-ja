@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Python 3.15\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 21:57+0000\n"
+"POT-Creation-Date: 2026-12-02 12:02+0000\n"
 "PO-Revision-Date: 2025-09-16 00:02+0000\n"
 "Last-Translator: Inada Naoki <songofacandy@gmail.com>, 2026\n"
 "Language-Team: Japanese (https://app.transifex.com/python-doc/teams/5390/"
@@ -425,6 +425,16 @@ msgstr ""
 "られていることを確認してください。"
 
 msgid ""
+"Create folders to store your third-party dependencies (e.g., packages you've "
+"installed from PyPI). You'll need a separate dependencies folder for iOS "
+"devices and iOS simulators. In the following instructions, we'll assume "
+"you've used folders named ``app_packages.iphoneos`` and "
+"``app_packages.iphonesimulator``, located in the root of your project; you "
+"can use any other location by adjusting paths as needed. These folders "
+"*should not* be associated with the app target."
+msgstr ""
+
+msgid ""
 "Select the app target by selecting the root node of your Xcode project, then "
 "the target name in the sidebar that appears."
 msgstr ""
@@ -497,7 +507,15 @@ msgstr ""
 msgid ""
 "set -e\n"
 "source \"$PROJECT_DIR/Python.xcframework/build/utils.sh\"\n"
-"install_python Python.xcframework app"
+"install_python Python.xcframework app\n"
+"if [ \"$EFFECTIVE_PLATFORM_NAME\" = \"-iphonesimulator\" ]; then\n"
+"  APP_PACKAGES_DIR=\"$PROJECT_DIR/app_packages.iphonesimulator/\"\n"
+"else\n"
+"  APP_PACKAGES_DIR=\"$PROJECT_DIR/app_packages.iphoneos/\"\n"
+"fi\n"
+"rsync -au --delete \"$APP_PACKAGES_DIR\" \"$CODESIGNING_FOLDER_PATH/"
+"app_packages\"\n"
+"install_site_packages Python.xcframework app_packages"
 msgstr ""
 
 #: ../../using/ios.rst:224
@@ -548,30 +566,15 @@ msgstr ""
 "システムログ (:c:member:`PyConfig.use_system_logger`) が *有効* になっている"
 "こと (オプションですが、強く推奨され、デフォルトで有効化されています)"
 
-#: ../../using/ios.rst:236
 msgid ""
-":envvar:`PYTHONHOME` for the interpreter is configured to point at the "
-"``python`` subfolder of your app's bundle; and"
+"The interpreter's home direectory (:c:member:`PyConfig.home`) is configured "
+"to point at the ``python`` subfolder of your app's bundle; and"
 msgstr ""
-"インタープリタの :envvar:`PYTHONHOME` がアプリバンドルの ``python`` サブフォ"
-"ルダを指すように構成されていること"
 
-#: ../../using/ios.rst:238
-msgid "The :envvar:`PYTHONPATH` for the interpreter includes:"
-msgstr "インタープリタの :envvar:`PYTHONPATH` が次のものを含むこと"
-
-#: ../../using/ios.rst:240
-msgid "the ``python/lib/python3.X`` subfolder of your app's bundle,"
-msgstr "アプリのバンドルの ``python/lib/python3.X`` サブフォルダ"
-
-#: ../../using/ios.rst:241
 msgid ""
-"the ``python/lib/python3.X/lib-dynload`` subfolder of your app's bundle, and"
-msgstr "アプリのバンドルの ``python/lib/python3.X/lib-dynload`` サブフォルダ"
-
-#: ../../using/ios.rst:242
-msgid "the ``app`` subfolder of your app's bundle"
-msgstr "アプリのバンドルの ``app`` サブフォルダ"
+"The interpreter's module search paths (:c:member:`PyConfig.home`) includes "
+"the ``app`` subfolder of your app's bundle."
+msgstr ""
 
 #: ../../using/ios.rst:244
 msgid ""
@@ -580,53 +583,6 @@ msgid ""
 msgstr ""
 "アプリのバンドルの場所は ``[[NSBundle mainBundle] resourcePath]`` を用いて取"
 "得できます。"
-
-#: ../../using/ios.rst:247
-msgid ""
-"Steps 7 and 8 of these instructions assume that you have a single folder of "
-"pure Python application code, named ``app``. If you have third-party binary "
-"modules in your app, some additional steps will be required:"
-msgstr ""
-"これらの説明の手順 7, 8 は ``app`` という名前のただ一つの純粋な Python アプリ"
-"ケーションのコードのフォルダがあることを前提としています。もしサードパーティ"
-"のバイナリモジュールがアプリに含まれる場合は、いくつかの追加の手順が必要です:"
-
-#: ../../using/ios.rst:251
-msgid ""
-"You need to ensure that any folders containing third-party binaries are "
-"either associated with the app target, or are explicitly copied as part of "
-"step 7. Step 7 should also purge any binaries that are not appropriate for "
-"the platform a specific build is targeting (i.e., delete any device binaries "
-"if you're building an app targeting the simulator)."
-msgstr ""
-"サードパーティのバイナリを含むフォルダが、アプリのターゲットに関連付けられて"
-"いる、または手順 7 の一部として明示的にコピーされていることを確認する必要があ"
-"ります。手順 7 では、特定のビルドがターゲットとするプラットフォームに適切でな"
-"いバイナリを取り除く(つまり、もしシミュレーターをターゲットとするアプリをビル"
-"ドしている場合は、デバイスバイナリを削除する)ことも必要です。"
-
-#: ../../using/ios.rst:257
-msgid ""
-"If you're using a separate folder for third-party packages, ensure that "
-"folder is added to the end of the call to ``install_python`` in step 7, and "
-"as part of the :envvar:`PYTHONPATH` configuration in step 8."
-msgstr ""
-"サードパーティのパッケージに別のフォルダを使用している場合は、手順 7 でフォル"
-"ダが ``install_python`` の呼び出しの末尾に追加され、手順 8 "
-"の :envvar:`PYTHONPATH` 設定の一つとして追加されていることを確認してくださ"
-"い。"
-
-#: ../../using/ios.rst:261
-msgid ""
-"If any of the folders that contain third-party packages will contain "
-"``.pth`` files, you should add that folder as a *site directory* "
-"(using :meth:`site.addsitedir`), rather than adding to :envvar:`PYTHONPATH` "
-"or :attr:`sys.path` directly."
-msgstr ""
-"サードパーティパッケージを含むフォルダが ``.pth`` ファイルを含む場合、直"
-"接 :envvar:`PYTHONPATH` や :attr:`sys.path` に追加するのではなく、そのフォル"
-"ダを (:meth:`site.addsitedir` を使用して) サイトディレクトリとして追加する必"
-"要があります。"
 
 #: ../../using/ios.rst:267
 msgid "Testing a Python package"
